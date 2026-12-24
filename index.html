@@ -24,7 +24,7 @@
 :root{color-scheme:dark;font-family:system-ui,"Microsoft YaHei",sans-serif;background:#000}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;overscroll-behavior:none}
-main,canvas{position:absolute;inset:0;width:100%;height:100%;display:block;transform:scale(0.75);transform-origin:center center}
+main,canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 main:focus-visible{outline:1px solid #efb4ce;outline-offset:-3px}
 #greeting{position:absolute;inset-inline:12px;bottom:max(clamp(74px,10.2vh,118px),calc(env(safe-area-inset-bottom) + 74px));text-align:center;pointer-events:none;opacity:0;transition:opacity 1.2s ease;color:#fff1f8;text-shadow:0 0 22px #d882b16b,0 2px 5px #000}
 #greeting.show{opacity:1}
@@ -32,7 +32,9 @@ main:focus-visible{outline:1px solid #efb4ce;outline-offset:-3px}
 #greeting .dedication{margin-bottom:clamp(5px,1vh,10px);font:600 clamp(13px,min(3.5vw,2.75vh),24px)/1.45 ChristmasSong,"Songti SC",SimSun,serif;letter-spacing:.14em;color:#ffd9eb}
 #greeting .english{font:italic 600 clamp(17px,min(5.1vw,7.8vh),66px)/1.04 ChristmasElegance,Georgia,"Times New Roman",serif;letter-spacing:.013em;white-space:nowrap}
 #greeting .chinese{margin-top:clamp(6px,1.25vh,14px);font:600 clamp(11px,min(3.15vw,2.5vh),21px)/1.43 ChristmasSong,"Songti SC",SimSun,serif;letter-spacing:.13em;color:#edbad3}
-#controls{position:absolute;left:50%;bottom:max(19px,env(safe-area-inset-bottom));transform:translate(-50%,8px);display:flex;gap:4px;align-items:center;padding:5px;background:#140c13dc;border:1px solid #ffbad740;border-radius:28px;opacity:0;visibility:hidden;transition:opacity .28s,transform .28s,visibility .28s}
+#signature{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));margin:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease;font:600 clamp(11px,min(2.6vw,2.1vh),18px)/1.4 ChristmasSong,"Songti SC",SimSun,serif;letter-spacing:.12em;color:#ffd9ebcc;text-shadow:0 0 16px #d882b166,0 2px 5px #000;z-index:2}
+#signature.show{opacity:1}
+#controls{position:absolute;left:50%;bottom:max(19px,env(safe-area-inset-bottom));transform:translate(-50%,8px);display:flex;gap:4px;align-items:center;padding:5px;background:#140c13dc;border:1px solid #ffbad740;border-radius:28px;opacity:0;visibility:hidden;transition:opacity .28s,transform .28s,visibility .28s;z-index:3}
 #controls.visible{opacity:1;visibility:visible;transform:translate(-50%,0)}
 button{display:grid;place-items:center;min-width:42px;min-height:40px;padding:5px 9px;border:0;border-radius:22px;background:none;color:#f9d9e8;cursor:pointer;font:inherit;white-space:nowrap}
 button:hover{background:#ffb7d526;color:#fff}
@@ -49,6 +51,7 @@ button[aria-pressed="true"]{color:#fff;background:#ffb7d525}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-height:470px){
   #greeting{bottom:58px}
+  #signature{bottom:56px}
   #controls{left:auto;right:max(7px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));transform:translateY(8px)}
   #controls.visible{transform:none}
 }
@@ -62,6 +65,7 @@ button[aria-pressed="true"]{color:#fff;background:#ffb7d525}
     <p class="english" lang="en">Light, love and Christmas cheer.</p>
     <p class="chinese" lang="zh-CN">星光相伴，爱意长存，圣诞欢愉。</p>
   </section>
+  <p id="signature" aria-hidden="true">From ：铭恩</p>
   <p id="help" class="visually-hidden">空格播放或暂停，R 重播，M 开关音乐，F 切换全屏。片尾按回车可让圣诞树炸散或回拢。</p>
   <nav id="controls" aria-label="播放控制">
     <button id="pause" type="button" aria-label="暂停" aria-pressed="false" title="暂停（空格）">
@@ -85,6 +89,7 @@ const ctx = canvas.getContext('2d', { alpha: false });
 const stage = document.querySelector('#stage');
 const controls = document.querySelector('#controls');
 const greeting = document.querySelector('#greeting');
+const signature = document.querySelector('#signature');
 const pauseButton = document.querySelector('#pause');
 const soundButton = document.querySelector('#sound');
 const fullButton = document.querySelector('#full');
@@ -233,10 +238,10 @@ function resize() {
   canvas.height = Math.round(H * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   screenUnit = Math.min(W, H) / 720;
-  treeScale = Math.min(W * 0.146, H * 0.108);
+  treeScale = Math.min(W * 0.122, H * 0.082);
   cx = W * 0.5;
-  cy = H * 0.78;
-  cameraScale = treeScale * 2.2;
+  cy = H * 0.70;
+  cameraScale = treeScale * 2.05;
 }
 
 function project(x, y, z) {
@@ -399,9 +404,13 @@ function updateGreeting() {
   const show = time >= GREETING_START;
   if (show && greeting.hidden) {
     greeting.hidden = false;
-    requestAnimationFrame(() => greeting.classList.add('show'));
+    requestAnimationFrame(() => {
+      greeting.classList.add('show');
+      signature.classList.add('show');
+    });
   } else if (!show && !greeting.hidden) {
     greeting.classList.remove('show');
+    signature.classList.remove('show');
     greeting.hidden = true;
   }
 }
@@ -444,6 +453,7 @@ function replay() {
   pauseButton.setAttribute('aria-pressed', 'false');
   pauseButton.setAttribute('aria-label', '暂停');
   greeting.classList.remove('show');
+  signature.classList.remove('show');
   greeting.hidden = true;
 }
 
